@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+build/
+dist/
+SitCare.spec
+*.zip
+*.exe
+website/assets/SitCare.zip
+.vercel/
+.env

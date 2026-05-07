@@ -1,0 +1,5 @@
+{
+    "geminicodeassist.agentYoloMode": true,
+    "geminicodeassist.agentDebugMode": true,
+    "gemini-cli.debug.logging.enabled": true
+}

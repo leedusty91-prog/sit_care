@@ -1,0 +1,56 @@
+# 坐姿卫士 (Sit Care) - Implementation Plan
+
+## Goal Description
+Create a desktop application that uses the computer's webcam to continuously monitor the user's sitting posture. The app will detect slouching (驼背), leaning/incorrect posture, and prolonged sitting (久坐). When an issue is detected, it will issue a system notification to remind the user to correct their posture or take a break. The app will run quietly in the background (system tray) to minimize distraction.
+
+> [!IMPORTANT]
+> **User Review Required**
+> Please review the technology stack proposal and open questions below. I highly recommend Python for continuous background video processing, but since your previous "Sunflower To-Do" project used Electron, I want to ensure this aligns with your preferences.
+
+## Open Questions
+1. **Tech Stack**: I propose using **Python** (`PySide6` for UI, `MediaPipe` for AI pose detection, `OpenCV` for webcam). Python is highly efficient for running continuous machine learning vision tasks in the background without consuming too much RAM. 
+   *Alternative*: We can use **Electron + React + MediaPipe.js** if you prefer web technologies, but it may use more memory for background video processing. Which do you prefer?
+2. **Alert Mechanism**: How intrusive should the reminders be? Do you want standard Windows Toast Notifications (which appear in the corner), or something more prominent like an overlay that pops up on the screen?
+3. **Calibration**: To accurately detect *your* specific slouching, the app should have a "Calibration" step where you sit up straight for 3 seconds to record a baseline. Does this sound good?
+
+## Proposed Architecture (Python/PySide6 Approach)
+
+- **AI Model**: Google's `mediapipe` (Pose Landmarker) for lightweight, fast 3D body tracking on the CPU.
+- **Posture Logic**:
+  - **Slouching (驼背)**: Calculate the angle/distance between the ear, shoulder, and hip. If the head moves too far forward relative to the shoulders compared to the baseline, trigger an alert.
+  - **Proximity (离屏幕太近)**: Measure the distance between the eyes/shoulders. If it increases significantly past baseline, the user is leaning into the screen.
+  - **Prolonged Sitting (久坐)**: A background timer. If a person is detected in the frame for X continuous minutes (e.g., 45 mins), send a break reminder. Timer resets if the frame is empty for >1 minute (user stood up).
+- **GUI**: `PySide6` to provide a clean, modern settings window and system tray integration. 
+
+## Proposed Changes
+
+### 1. Project Foundation
+#### [NEW] `requirements.txt`
+Dependencies: `opencv-python`, `mediapipe`, `PySide6`, `win11toast`, `numpy`.
+#### [NEW] `README.md`
+Project overview, setup instructions, and description.
+
+### 2. Core AI & Vision Module
+#### [NEW] `vision.py`
+Handles the webcam video capture loop using `cv2` in a background thread. Wraps the MediaPipe Pose model to extract bodily landmarks (ears, eyes, shoulders).
+#### [NEW] `posture_analyzer.py`
+Contains the mathematical logic to compare real-time landmark coordinates against the calibrated baseline. Implements a moving average to smooth out sudden movements and prevent alert spam. Tracks sitting duration.
+
+### 3. User Interface & Desktop Integration
+#### [NEW] `app.py`
+The main entry point. Initializes the PySide6 Application, configures the System Tray icon, and links the Vision module with the UI.
+#### [NEW] `ui_settings.py`
+A modern PySide6 window where the user can:
+- See the camera feed with a posture wireframe overlay.
+- Click a "Calibrate" button to set their baseline posture.
+- Adjust settings (e.g., alert frequency, prolonged sitting timer).
+#### [NEW] `notifier.py`
+Handles triggering native Windows notifications when `posture_analyzer.py` flags an issue.
+
+## Verification Plan
+### Manual Verification
+1. Run the application and open the settings window. Verify webcam feed and skeleton overlay are rendering.
+2. Perform calibration while sitting straight.
+3. Intentionally slouch and move close to the screen to verify that Windows notifications are triggered.
+4. Leave the camera frame to ensure the "prolonged sitting" timer pauses/resets.
+5. Minimize the app to the system tray and verify background processing continues to issue alerts.
