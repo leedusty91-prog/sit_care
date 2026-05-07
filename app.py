@@ -182,6 +182,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("坐姿卫士 (Sit Care)")
+        self.setWindowIcon(QIcon("icon.ico"))
         self.resize(900, 700)
         self.setStyleSheet("""
             QMainWindow {
@@ -359,17 +360,7 @@ class MainWindow(QMainWindow):
         
     def setup_tray(self):
         self.tray = QSystemTrayIcon(self)
-        
-        pixmap = QPixmap(64, 64)
-        pixmap.fill(Qt.transparent)
-        painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.Antialiasing)
-        painter.setBrush(QColor("#0f172a"))
-        painter.setPen(Qt.NoPen)
-        painter.drawEllipse(4, 4, 56, 56)
-        painter.end()
-        
-        self.tray.setIcon(QIcon(pixmap))
+        self.tray.setIcon(QIcon("icon.ico"))
         self.tray.setToolTip("Sit Care")
         
         menu = QMenu()
