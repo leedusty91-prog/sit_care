@@ -105,24 +105,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const authNavBtn = document.getElementById('auth-nav-btn');
-    const authSignupBtn = document.getElementById('auth-signup-btn');
+    const mobileAuthBtn = document.getElementById('mobile-auth-btn');
 
     // Update UI based on User
     async function updateAuthUI() {
-        if (!authNavBtn) return;
         const { data: { user } } = await _supabase.auth.getUser();
         
         if (user) {
-            authNavBtn.textContent = 'Sign out';
-            authNavBtn.href = '#';
-            authNavBtn.onclick = async (e) => {
-                e.preventDefault();
-                await _supabase.auth.signOut();
-                location.reload();
-            };
-            if(authSignupBtn) {
-                authSignupBtn.textContent = 'Dashboard';
-                authSignupBtn.href = '#'; // Dashboard placeholder
+            if (authNavBtn) {
+                authNavBtn.textContent = '退出登录';
+                authNavBtn.href = '#';
+                authNavBtn.onclick = async (e) => {
+                    e.preventDefault();
+                    await _supabase.auth.signOut();
+                    location.reload();
+                };
+            }
+            if (mobileAuthBtn) {
+                mobileAuthBtn.textContent = '退出登录';
+                mobileAuthBtn.href = '#';
+                mobileAuthBtn.onclick = async (e) => {
+                    e.preventDefault();
+                    await _supabase.auth.signOut();
+                    location.reload();
+                };
             }
         }
     }
