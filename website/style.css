@@ -1,5 +1,5 @@
 /* 
-  SitCare — Linear Style SaaS Theme
+  SitCare — Fresh Cat-Themed Style
 */
 
 html {
@@ -9,25 +9,24 @@ html {
 body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #000000;
 }
 
-/* Custom Scrollbar for Dark Theme */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #000000;
+    background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #333333;
-    border-radius: 3px;
+    background: #cbd5e1;
+    border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #555555;
+    background: #94a3b8;
 }
 
 /* Base fade animations applied by script.js */
@@ -53,7 +52,43 @@ body {
 
 /* Navbar active state */
 nav.scrolled {
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(12px);
-    border-bottom-color: rgba(255, 255, 255, 0.08);
+    border-bottom-color: rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+}
+
+/* 
+   Cat Slouching Animation 
+   It loops every 6 seconds.
+   Upright -> Slouches -> Upright
+*/
+@keyframes slouchSequence {
+    0%, 30% {
+        transform: scaleY(1) rotate(0deg); /* Upright */
+    }
+    40%, 75% {
+        transform: scaleY(0.85) translateY(12px) rotate(6deg); /* Slouch down and lean */
+    }
+    85%, 100% {
+        transform: scaleY(1) rotate(0deg); /* Back to Upright */
+    }
+}
+
+/* 
+   Red Alert Animation
+   Fades in when the cat slouches.
+*/
+@keyframes alertSequence {
+    0%, 35% { opacity: 0; }
+    45%, 70% { opacity: 1; }
+    80%, 100% { opacity: 0; }
+}
+
+#the-cat {
+    animation: slouchSequence 6s ease-in-out infinite;
+}
+
+#cat-alert {
+    animation: alertSequence 6s ease-in-out infinite;
 }

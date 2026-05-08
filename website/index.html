@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth dark">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SitCare — Professional AI Posture Monitoring</title>
+    <title>SitCare — 你的猫咪坐姿卫士</title>
     <link rel="icon" href="assets/icon.png" type="image/png">
     <!-- Geist Font -->
     <link href="https://cdn.jsdelivr.net/npm/geist@1.0.0/dist/fonts/geist-sans/style.css" rel="stylesheet">
@@ -11,20 +11,21 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['"Geist Sans"', 'sans-serif'],
                     },
                     colors: {
-                        primary: '#5e6ad2', // Linear-like indigo
-                        primaryHover: '#6f7bf7',
-                        background: '#000000',
-                        surface: '#0a0a0a',
-                        surfaceHover: '#141414',
-                        borderSubtle: 'rgba(255, 255, 255, 0.08)',
-                        borderStrong: 'rgba(255, 255, 255, 0.16)',
+                        primary: '#10b981', // Emerald green
+                        primaryHover: '#059669',
+                        background: '#f8fafc', // Slate 50
+                        surface: '#ffffff',
+                        surfaceHover: '#f1f5f9',
+                        borderSubtle: '#e2e8f0',
+                        borderStrong: '#cbd5e1',
+                        textMain: '#334155',
+                        textMuted: '#64748b',
                     },
                     animation: {
                         'float': 'float 6s ease-in-out infinite',
@@ -36,8 +37,8 @@
                             '50%': { transform: 'translateY(-10px)' }
                         },
                         glow: {
-                            '0%': { opacity: 0.5 },
-                            '100%': { opacity: 0.8 }
+                            '0%': { opacity: 0.3 },
+                            '100%': { opacity: 0.6 }
                         }
                     }
                 }
@@ -45,308 +46,204 @@
         }
     </script>
     <link rel="stylesheet" href="style.css">
-    <!-- Supabase SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Lemon Squeezy SDK -->
-    <script src="https://app.lemonsqueezy.com/js/lemon.js" defer></script>
 </head>
-<body class="bg-background text-slate-300 antialiased overflow-x-hidden selection:bg-primary/30 selection:text-white">
+<body class="bg-background text-textMain antialiased overflow-x-hidden selection:bg-primary/30 selection:text-primaryHover">
 
-    <!-- Dark Ambient Glow -->
+    <!-- Fresh Ambient Glow -->
     <div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden">
         <div class="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[80vw] h-[50vh] rounded-[100%] bg-primary/20 blur-[120px] animate-glow"></div>
     </div>
 
     <!-- Navigation -->
-    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-transparent">
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-transparent bg-white/80 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
             <a href="#" class="flex items-center gap-3 group">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-slate-800 to-slate-950 border border-borderSubtle flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.05)] transition-transform group-hover:scale-105 group-hover:border-borderStrong">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="none" fill="currentColor"/><path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="white" stroke-width="1.5"/><circle cx="9" cy="10" r="1" fill="white"/><circle cx="15" cy="10" r="1" fill="white"/></svg>
-                </div>
-                <span class="font-semibold text-sm tracking-wide text-white">SitCare</span>
+                <img src="assets/icon.png" alt="SitCare Logo" class="w-9 h-9 rounded-xl shadow-sm border border-borderSubtle transition-transform group-hover:scale-105">
+                <span class="font-bold text-lg tracking-wide text-slate-800">SitCare</span>
             </a>
 
-            <div class="hidden md:flex items-center gap-8 text-[13px] font-medium text-slate-400">
-                <a href="#features" class="hover:text-white transition-colors">Features</a>
-                <a href="#how-it-works" class="hover:text-white transition-colors">How it Works</a>
-                <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+            <div class="hidden md:flex items-center gap-8 text-[14px] font-medium text-textMuted">
+                <a href="#features" class="hover:text-primary transition-colors">特色功能</a>
+                <a href="#how-it-works" class="hover:text-primary transition-colors">工作原理</a>
+                <a href="#contact" class="hover:text-primary transition-colors">联系我们</a>
             </div>
 
             <div class="hidden md:flex items-center gap-4">
-                <a href="auth.html" id="auth-nav-btn" class="text-[13px] font-medium text-slate-400 hover:text-white transition-colors">Log in</a>
-                <a href="auth.html?mode=signup" id="auth-signup-btn" class="px-4 py-1.5 text-[13px] font-medium text-black bg-white rounded-full hover:bg-slate-200 transition-all active:scale-95 shadow-[0_0_15px_rgba(255,255,255,0.1)]">Sign up</a>
+                <a href="https://github.com/leedusty91-prog/sit_care/releases/download/v1.0.0/SitCare.zip" download class="px-5 py-2 text-[14px] font-semibold text-white bg-primary rounded-full hover:bg-primaryHover transition-all active:scale-95 shadow-md shadow-primary/30">
+                    免费下载
+                </a>
             </div>
 
             <!-- Mobile Hamburger -->
-            <button id="hamburger" class="md:hidden p-2 text-slate-400 hover:text-white transition-colors">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <button id="hamburger" class="md:hidden p-2 text-textMuted hover:text-primary transition-colors">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
             </button>
         </div>
     </nav>
 
     <!-- Mobile Menu Overlay -->
-    <div id="mobile-menu" class="fixed inset-0 z-40 bg-black/95 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 flex flex-col justify-center items-center">
-        <div class="flex flex-col items-center gap-8 text-lg font-medium text-slate-300">
-            <a href="#features" class="hover:text-white transition-colors">Features</a>
-            <a href="#how-it-works" class="hover:text-white transition-colors">How it Works</a>
-            <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-white/95 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 flex flex-col justify-center items-center">
+        <div class="flex flex-col items-center gap-8 text-lg font-medium text-textMain">
+            <a href="#features" class="hover:text-primary transition-colors">特色功能</a>
+            <a href="#how-it-works" class="hover:text-primary transition-colors">工作原理</a>
+            <a href="#contact" class="hover:text-primary transition-colors">联系我们</a>
             <hr class="w-12 border-borderSubtle my-2">
-            <a href="auth.html" class="hover:text-white transition-colors">Log in</a>
-            <a href="auth.html?mode=signup" class="px-6 py-2.5 text-sm font-semibold text-black bg-white rounded-full">Sign up</a>
+            <a href="https://github.com/leedusty91-prog/sit_care/releases/download/v1.0.0/SitCare.zip" download class="px-6 py-3 text-base font-semibold text-white bg-primary rounded-full shadow-md">免费下载</a>
         </div>
     </div>
 
     <!-- Hero Section -->
-    <header class="pt-36 pb-20 md:pt-48 md:pb-32 px-6 max-w-6xl mx-auto overflow-hidden text-center flex flex-col items-center">
+    <header class="pt-36 pb-20 md:pt-40 md:pb-24 px-6 max-w-6xl mx-auto overflow-hidden text-center flex flex-col items-center">
         
-        <div data-animate="fade-up" class="inline-flex items-center gap-2 rounded-full border border-borderSubtle bg-white/5 px-3 py-1 text-[11px] font-medium text-slate-300 mb-8 backdrop-blur-sm">
-            <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-            </span>
-            SitCare v1.0 is now available for Windows
+        <div data-animate="fade-up" class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-[13px] font-semibold text-primary mb-8 backdrop-blur-sm">
+            <span>🐾 喵~ 你的桌面健康监督员上线啦！</span>
         </div>
         
-        <h1 data-animate="fade-up" data-delay="100" class="text-5xl md:text-7xl lg:text-[80px] font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60 leading-[1.1] mb-6 max-w-4xl">
-            Protect your spine. <br/> Boost your focus.
+        <h1 data-animate="fade-up" data-delay="100" class="text-5xl md:text-6xl lg:text-[72px] font-extrabold tracking-tight text-slate-800 leading-[1.1] mb-6 max-w-4xl">
+            告别驼背，<br/>和猫咪一起保持好体态
         </h1>
         
-        <p data-animate="fade-up" data-delay="200" class="text-lg md:text-xl text-slate-400 font-normal leading-relaxed mb-10 max-w-2xl">
-            SitCare sits quietly in your system tray, using your webcam and local AI to correct your posture, prevent text neck, and break up prolonged sitting. 
+        <p data-animate="fade-up" data-delay="200" class="text-lg md:text-xl text-textMuted font-normal leading-relaxed mb-10 max-w-2xl">
+            SitCare 是一款清新的桌面应用。它像一只懂事的小猫，安静地待在系统托盘里。当你驼背或离屏幕太近时，它会立刻弹出红色警告提醒你。
         </p>
 
         <div data-animate="fade-up" data-delay="300" class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            <a href="https://github.com/leedusty91-prog/sit_care/releases/download/v1.0.0/SitCare.zip" download class="w-full sm:w-auto px-6 py-3 text-sm font-medium text-black bg-white rounded-full hover:bg-slate-200 transition-all active:scale-[0.98] shadow-[0_0_20px_rgba(255,255,255,0.15)] flex items-center justify-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download SitCare
-            </a>
-            <a href="#how-it-works" class="w-full sm:w-auto px-6 py-3 text-sm font-medium text-slate-300 bg-surface border border-borderSubtle rounded-full hover:bg-surfaceHover hover:border-borderStrong transition-all flex items-center justify-center">
-                See how it works
+            <a href="https://github.com/leedusty91-prog/sit_care/releases/download/v1.0.0/SitCare.zip" download class="w-full sm:w-auto px-8 py-3.5 text-base font-semibold text-white bg-primary rounded-full hover:bg-primaryHover transition-all active:scale-[0.98] shadow-xl shadow-primary/30 flex items-center justify-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                免费下载 SitCare
             </a>
         </div>
         
-        <!-- Hero Visual -->
-        <div data-animate="fade-up" data-delay="400" class="mt-20 relative w-full max-w-4xl mx-auto perspective-1000">
-            <!-- Glow behind image -->
-            <div class="absolute inset-0 bg-primary/20 blur-[100px] rounded-full"></div>
-            
-            <div class="relative rounded-xl border border-borderSubtle bg-[#050505] shadow-2xl overflow-hidden transform md:rotate-x-[15deg] hover:rotate-x-0 transition-transform duration-1000">
-                <!-- MacOS like top bar -->
-                <div class="h-10 border-b border-borderSubtle bg-white/[0.02] flex items-center px-4 gap-2">
-                    <div class="w-2.5 h-2.5 rounded-full bg-slate-700"></div>
-                    <div class="w-2.5 h-2.5 rounded-full bg-slate-700"></div>
-                    <div class="w-2.5 h-2.5 rounded-full bg-slate-700"></div>
-                </div>
-                <img src="assets/hero.png" alt="SitCare Application Interface" class="w-full object-cover block opacity-90" onerror="this.src='https://placehold.co/1200x800/0a0a0a/ffffff?text=SitCare+Interface'">
+        <!-- Dynamic Cat Animation Visual -->
+        <div data-animate="fade-up" data-delay="400" class="mt-20 w-full max-w-2xl mx-auto perspective-1000">
+            <div class="relative w-full h-80 bg-white rounded-3xl border border-borderSubtle shadow-2xl overflow-hidden flex items-end justify-center pb-12">
+                <!-- Desk -->
+                <div class="absolute bottom-0 w-full h-12 bg-amber-50 border-t border-amber-200"></div>
                 
-                <!-- Floating Widget -->
-                <div class="absolute bottom-6 right-6 bg-surface/80 backdrop-blur-xl border border-borderSubtle rounded-xl p-3 flex items-center gap-3 shadow-[0_10px_40px_rgba(0,0,0,0.5)] animate-float">
-                    <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6f7bf7" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <!-- Laptop -->
+                <div class="absolute bottom-12 z-20 w-64 h-40 bg-slate-200 rounded-t-xl border-8 border-slate-300 flex items-center justify-center shadow-lg">
+                    <div class="w-[240px] h-[144px] bg-slate-800 rounded-sm flex items-center justify-center relative overflow-hidden">
+                        <!-- Desktop Content -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center opacity-50">
+                            <div class="w-3/4 h-2 bg-slate-600 rounded-full mb-2"></div>
+                            <div class="w-1/2 h-2 bg-slate-600 rounded-full mb-2"></div>
+                            <div class="w-2/3 h-2 bg-slate-600 rounded-full"></div>
+                        </div>
+                        <!-- Red Alert (triggers when cat slouches) -->
+                        <div id="cat-alert" class="absolute inset-0 bg-red-500/95 flex flex-col items-center justify-center text-white opacity-0 transition-opacity duration-300">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="mb-2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            <span class="text-sm font-bold tracking-wider">请端正坐姿！</span>
+                        </div>
                     </div>
-                    <div class="text-left">
-                        <p class="text-[13px] font-medium text-white">Posture Alert</p>
-                        <p class="text-[11px] text-slate-400">Leaning forward detected</p>
+                </div>
+                
+                <!-- The Cat -->
+                <div id="the-cat" class="relative z-10 w-32 h-44 bg-[#facc15] rounded-t-full rounded-b-xl border-4 border-[#eab308] flex flex-col items-center origin-bottom transition-all duration-500">
+                    <!-- Cat Ears -->
+                    <div class="absolute -top-4 -left-2 w-10 h-10 bg-[#facc15] border-t-4 border-l-4 border-[#eab308] transform rotate-45 rounded-tl-md"></div>
+                    <div class="absolute -top-4 -right-2 w-10 h-10 bg-[#facc15] border-t-4 border-r-4 border-[#eab308] transform -rotate-45 rounded-tr-md"></div>
+                    <!-- Cat Face -->
+                    <div class="mt-10 flex gap-4">
+                        <div class="w-3 h-4 bg-slate-800 rounded-full"></div>
+                        <div class="w-3 h-4 bg-slate-800 rounded-full"></div>
                     </div>
+                    <div class="w-4 h-2.5 bg-pink-400 rounded-full mt-2"></div>
+                    <!-- Cat Whiskers -->
+                    <div class="absolute top-14 -left-3 flex flex-col gap-1.5">
+                        <div class="w-6 h-0.5 bg-slate-600 rounded-full transform rotate-12"></div>
+                        <div class="w-6 h-0.5 bg-slate-600 rounded-full transform -rotate-12"></div>
+                    </div>
+                    <div class="absolute top-14 -right-3 flex flex-col gap-1.5">
+                        <div class="w-6 h-0.5 bg-slate-600 rounded-full transform -rotate-12"></div>
+                        <div class="w-6 h-0.5 bg-slate-600 rounded-full transform rotate-12"></div>
+                    </div>
+                    <!-- Cat Paws -->
+                    <div class="absolute -bottom-2 -left-4 w-10 h-8 bg-white border-4 border-[#eab308] rounded-full z-30"></div>
+                    <div class="absolute -bottom-2 -right-4 w-10 h-8 bg-white border-4 border-[#eab308] rounded-full z-30"></div>
                 </div>
             </div>
+            <p class="text-sm text-textMuted mt-6">动态演示：当小猫驼背时，屏幕会弹出红色警报</p>
         </div>
 
     </header>
 
-    <!-- Stats Bar -->
-    <section class="py-12 border-y border-borderSubtle bg-surface/30">
-        <div class="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-borderSubtle">
-            <div data-animate="fade-up">
-                <div class="text-3xl font-bold text-white tracking-tight stat-number" data-count="33">0</div>
-                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-widest mt-2">Landmarks Tracked</div>
-            </div>
-            <div data-animate="fade-up" data-delay="100">
-                <div class="text-3xl font-bold text-white tracking-tight">&lt;1%</div>
-                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-widest mt-2">CPU Usage</div>
-            </div>
-            <div data-animate="fade-up" data-delay="200">
-                <div class="text-3xl font-bold text-white tracking-tight stat-number" data-count="0">0</div>
-                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-widest mt-2">Cloud Data Sent</div>
-            </div>
-            <div data-animate="fade-up" data-delay="300">
-                <div class="text-3xl font-bold text-white tracking-tight stat-number" data-count="4">0</div>
-                <div class="text-[11px] font-medium text-slate-500 uppercase tracking-widest mt-2">Posture Vectors</div>
-            </div>
-        </div>
-    </section>
-
     <!-- Features Bento Grid -->
-    <section id="features" class="py-32 px-6">
+    <section id="features" class="py-24 px-6 bg-surface">
         <div class="max-w-5xl mx-auto">
             <div class="text-center max-w-2xl mx-auto mb-16" data-animate="fade-up">
-                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white mb-4">Engineered for deep work.</h2>
-                <p class="text-slate-400">SitCare silently monitors your posture and only breaks your focus when absolutely necessary.</p>
+                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-800 mb-4">专注健康，安静守护。</h2>
+                <p class="text-textMuted text-lg">SitCare 使用本地 AI 静默监控，只在必要时给你一声温柔的“喵”警报。</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 auto-rows-[240px]">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[240px]">
                 <!-- Large Feature -->
-                <div data-animate="fade-up" class="md:col-span-2 md:row-span-2 bg-surface rounded-2xl p-8 border border-borderSubtle flex flex-col justify-between overflow-hidden relative group hover:border-borderStrong transition-colors">
+                <div data-animate="fade-up" class="md:col-span-2 md:row-span-2 bg-gradient-to-br from-emerald-50 to-teal-100/50 rounded-3xl p-8 border border-emerald-100 flex flex-col justify-between overflow-hidden relative group hover:border-emerald-200 transition-colors shadow-sm">
                     <div class="relative z-10 max-w-sm">
-                        <div class="w-10 h-10 rounded-lg bg-white/5 border border-borderSubtle flex items-center justify-center mb-6">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <div class="w-12 h-12 rounded-xl bg-white text-primary flex items-center justify-center mb-6 shadow-sm">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         </div>
-                        <h3 class="text-xl font-semibold text-white mb-2 tracking-tight">Absolute Privacy</h3>
-                        <p class="text-slate-400 text-sm leading-relaxed">Powered by MediaPipe. Your webcam feed never leaves your machine. All AI inference runs 100% offline. No cloud, no tracking.</p>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-3 tracking-tight">100% 本地隐私保护</h3>
+                        <p class="text-slate-600 leading-relaxed text-base">使用 MediaPipe 本地引擎。你的摄像头画面永远不会离开你的电脑。没有云端计算，没有数据追踪，绝对安全。</p>
                     </div>
-                    <!-- Decorative element -->
-                    <div class="absolute right-0 bottom-0 w-2/3 h-2/3 bg-gradient-to-tl from-primary/10 to-transparent blur-3xl"></div>
-                    <img src="assets/screenshot.png" onerror="this.style.display='none'" alt="App Screenshot" class="absolute -right-8 -bottom-8 w-[350px] md:w-[400px] rounded-tl-xl border-t border-l border-borderSubtle shadow-2xl group-hover:-translate-y-2 group-hover:-translate-x-2 transition-transform duration-500 opacity-60 mix-blend-screen">
                 </div>
 
                 <!-- Small Feature -->
-                <div data-animate="fade-up" data-delay="100" class="bg-surface rounded-2xl p-8 border border-borderSubtle hover:border-borderStrong transition-colors flex flex-col justify-center relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-4 opacity-10">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <div data-animate="fade-up" data-delay="100" class="bg-white rounded-3xl p-8 border border-borderSubtle hover:shadow-md transition-all flex flex-col justify-center relative overflow-hidden">
+                    <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-500 border border-orange-100 flex items-center justify-center mb-6">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     </div>
-                    <div class="w-10 h-10 rounded-lg bg-white/5 border border-borderSubtle flex items-center justify-center mb-6 relative z-10">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                    </div>
-                    <h3 class="text-lg font-semibold text-white mb-2 tracking-tight relative z-10">Smart Alerts</h3>
-                    <p class="text-slate-400 text-sm relative z-10">Time-based thresholds ensure you're only notified after sustained bad posture.</p>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">智能预警</h3>
+                    <p class="text-slate-600 text-sm">精准识别探颈、前倾和“葛优瘫”，避免误报打扰。</p>
                 </div>
 
                 <!-- Small Feature -->
-                <div data-animate="fade-up" data-delay="200" class="bg-surface rounded-2xl p-8 border border-borderSubtle hover:border-borderStrong transition-colors flex flex-col justify-center relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-4 opacity-10">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <div data-animate="fade-up" data-delay="200" class="bg-white rounded-3xl p-8 border border-borderSubtle hover:shadow-md transition-all flex flex-col justify-center relative overflow-hidden">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 border border-blue-100 flex items-center justify-center mb-6">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     </div>
-                    <div class="w-10 h-10 rounded-lg bg-white/5 border border-borderSubtle flex items-center justify-center mb-6 relative z-10">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    </div>
-                    <h3 class="text-lg font-semibold text-white mb-2 tracking-tight relative z-10">Break Reminders</h3>
-                    <p class="text-slate-400 text-sm relative z-10">Detects prolonged sitting (45m+) and gently reminds you to stand. Resets automatically.</p>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">久坐提醒</h3>
+                    <p class="text-slate-600 text-sm">监控到你在电脑前连续坐了 45 分钟？是时候站起来伸个懒腰了。</p>
                 </div>
 
                 <!-- Wide Feature -->
-                <div data-animate="fade-up" data-delay="300" class="md:col-span-3 bg-gradient-to-r from-surface to-surfaceHover rounded-2xl p-8 border border-borderSubtle hover:border-borderStrong transition-colors flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
-                    <div class="absolute left-0 top-0 bottom-0 w-1/3 bg-gradient-to-r from-primary/5 to-transparent"></div>
-                    <div class="flex-1 relative z-10">
-                        <div class="w-10 h-10 rounded-lg bg-white/5 border border-borderSubtle flex items-center justify-center mb-4">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <div data-animate="fade-up" data-delay="300" class="md:col-span-3 bg-white rounded-3xl p-8 border border-borderSubtle hover:shadow-md transition-all flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+                    <div class="flex-1">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-500 border border-purple-100 flex items-center justify-center mb-5">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                         </div>
-                        <h3 class="text-xl font-semibold text-white mb-2 tracking-tight">System Tray Native</h3>
-                        <p class="text-slate-400 text-sm max-w-lg">Runs invisibly in the background. Close the window — SitCare keeps watching. Click the tray icon to bring it back instantly without disrupting your workflow.</p>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-3 tracking-tight">无感托盘运行</h3>
+                        <p class="text-slate-600 text-base max-w-2xl">校准完成后即可关闭窗口。小猫会乖乖躲在系统托盘里继续守护你。不用担心占用桌面空间。</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- How It Works -->
-    <section id="how-it-works" class="py-32 px-6">
-        <div class="max-w-4xl mx-auto">
-            <div class="text-center mb-20" data-animate="fade-up">
-                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white mb-4">Three steps to a healthier you.</h2>
-                <p class="text-slate-400">Zero configuration required. Start protecting your posture in seconds.</p>
+    <!-- Contact Us -->
+    <section id="contact" class="py-24 px-6 bg-background">
+        <div class="max-w-3xl mx-auto text-center">
+            <div data-animate="fade-up" class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 text-primary mb-6">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
             </div>
-
-            <div class="space-y-8 relative before:absolute before:inset-0 before:ml-[23px] md:before:mx-auto md:before:translate-x-0 before:h-full before:w-[1px] before:bg-gradient-to-b before:from-transparent before:via-borderSubtle before:to-transparent">
-                
-                <!-- Step 1 -->
-                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group" data-animate="fade-up">
-                    <div class="flex items-center justify-center w-12 h-12 rounded-full bg-surface border border-borderSubtle text-slate-300 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 font-medium z-10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">01</div>
-                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] bg-surface border border-borderSubtle p-6 rounded-2xl transition-colors hover:border-borderStrong">
-                        <h3 class="font-semibold text-white text-lg mb-2">Launch & Calibrate</h3>
-                        <p class="text-slate-400 text-sm leading-relaxed">Sit in your ideal posture, click the calibration button. The AI captures your baseline in under a second.</p>
-                    </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group" data-animate="fade-up" data-delay="100">
-                    <div class="flex items-center justify-center w-12 h-12 rounded-full bg-surface border border-borderSubtle text-slate-300 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 font-medium z-10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">02</div>
-                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] bg-surface border border-borderSubtle p-6 rounded-2xl transition-colors hover:border-borderStrong">
-                        <h3 class="font-semibold text-white text-lg mb-2">Minimize & Forget</h3>
-                        <p class="text-slate-400 text-sm leading-relaxed">Close the window. SitCare retreats to your system tray and silently monitors your posture without draining CPU.</p>
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group" data-animate="fade-up" data-delay="200">
-                    <div class="flex items-center justify-center w-12 h-12 rounded-full bg-surface border border-borderSubtle text-slate-300 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 font-medium z-10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">03</div>
-                    <div class="w-[calc(100%-4rem)] md:w-[calc(50%-3rem)] bg-surface border border-borderSubtle p-6 rounded-2xl transition-colors hover:border-borderStrong">
-                        <h3 class="font-semibold text-white text-lg mb-2">Get Nudged</h3>
-                        <p class="text-slate-400 text-sm leading-relaxed">When your posture degrades, a gentle floating notification appears. Sit up straight, and it vanishes automatically.</p>
-                    </div>
-                </div>
-
+            <h2 data-animate="fade-up" data-delay="100" class="text-3xl md:text-4xl font-bold tracking-tight text-slate-800 mb-6">联系我们</h2>
+            <p data-animate="fade-up" data-delay="200" class="text-lg text-textMuted mb-8">
+                有任何问题、建议，或者想分享你的使用体验？<br/>
+                随时添加开发者的微信与我们沟通！
+            </p>
+            <div data-animate="fade-up" data-delay="300" class="inline-flex flex-col items-center p-8 bg-white border border-borderSubtle rounded-3xl shadow-lg shadow-slate-200/50">
+                <span class="text-sm font-semibold text-textMuted uppercase tracking-wider mb-2">微信 (WeChat)</span>
+                <span class="text-3xl font-extrabold text-primary tracking-wide select-all">Joists_k</span>
             </div>
-        </div>
-    </section>
-
-    <!-- Pricing Section -->
-    <section id="pricing" class="py-32 px-6 border-t border-borderSubtle bg-gradient-to-b from-background to-surface/30">
-        <div class="max-w-5xl mx-auto">
-            <div class="text-center mb-20" data-animate="fade-up">
-                <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white mb-4">Simple, transparent pricing.</h2>
-                <p class="text-slate-400">Invest in your spinal health with a plan that fits your needs.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-                <!-- Starter -->
-                <div data-animate="fade-up" data-delay="100" class="pricing-card bg-surface rounded-2xl p-8 border border-borderSubtle flex flex-col hover:border-borderStrong transition-colors">
-                    <h3 class="text-lg font-medium text-white mb-2">Starter</h3>
-                    <div class="flex items-baseline gap-1 mb-2">
-                        <span class="text-4xl font-bold tracking-tight text-white">$0</span>
-                    </div>
-                    <p class="text-sm text-slate-400 mb-8 pb-8 border-b border-borderSubtle">Core posture correction.</p>
-                    <ul class="space-y-4 mb-8 text-sm text-slate-300 flex-1">
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Basic Slouch Detection</li>
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Visual Alerts</li>
-                        <li class="flex items-center gap-3 text-slate-600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Custom Sensitivity</li>
-                        <li class="flex items-center gap-3 text-slate-600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Analytics Dashboard</li>
-                    </ul>
-                    <a href="https://github.com/leedusty91-prog/sit_care/releases/download/v1.0.0/SitCare.zip" download class="block w-full py-2 px-4 bg-white/5 border border-borderSubtle text-white text-sm font-medium rounded-lg text-center hover:bg-white/10 transition-colors">Download Free</a>
-                </div>
-
-                <!-- Professional -->
-                <div data-animate="fade-up" data-delay="200" class="pricing-card bg-surface rounded-2xl p-8 border border-primary shadow-[0_0_30px_rgba(94,106,210,0.1)] relative flex flex-col">
-                    <div class="absolute top-0 right-6 transform -translate-y-1/2">
-                        <span class="bg-primary text-white text-[9px] font-bold uppercase tracking-widest py-1 px-2.5 rounded-full">Most Popular</span>
-                    </div>
-                    <h3 class="text-lg font-medium text-white mb-2">Professional</h3>
-                    <div class="flex items-baseline gap-1 mb-2">
-                        <span class="text-4xl font-bold tracking-tight text-white">$4.99</span>
-                        <span class="text-sm font-medium text-slate-400">/ mo</span>
-                    </div>
-                    <p class="text-sm text-slate-400 mb-8 pb-8 border-b border-borderSubtle">Full parametric control.</p>
-                    <ul class="space-y-4 mb-8 text-sm text-slate-300 flex-1">
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Advanced Posture AI</li>
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Custom Thresholds</li>
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Smart Break Timers</li>
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Detailed Analytics</li>
-                    </ul>
-                    <button class="buy-btn block w-full py-2 px-4 bg-primary text-white text-sm font-medium rounded-lg text-center hover:bg-primaryHover transition-colors shadow-lg shadow-primary/20 active:scale-[0.98]">Upgrade to Pro</button>
-                </div>
-
-                <!-- Lifetime -->
-                <div data-animate="fade-up" data-delay="300" class="pricing-card bg-surface rounded-2xl p-8 border border-borderSubtle flex flex-col hover:border-borderStrong transition-colors">
-                    <h3 class="text-lg font-medium text-white mb-2">Lifetime</h3>
-                    <div class="flex items-baseline gap-1 mb-2">
-                        <span class="text-4xl font-bold tracking-tight text-white">$49</span>
-                        <span class="text-sm font-medium text-slate-400">/ once</span>
-                    </div>
-                    <p class="text-sm text-slate-400 mb-8 pb-8 border-b border-borderSubtle">Buy once, keep forever.</p>
-                    <ul class="space-y-4 mb-8 text-sm text-slate-300 flex-1">
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> All Pro Features</li>
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Lifetime Updates</li>
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Early Beta Access</li>
-                        <li class="flex items-center gap-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Priority Support</li>
-                    </ul>
-                    <button class="buy-btn block w-full py-2 px-4 bg-white/5 border border-borderSubtle text-white text-sm font-medium rounded-lg text-center hover:bg-white/10 transition-colors">Get Lifetime</button>
-                </div>
+            <div data-animate="fade-up" data-delay="400" class="mt-12">
+                <a href="https://sitcare.lemonsqueezy.com/checkout/buy/42db9b54-8c88-466c-bd4f-0ca1a6ea6e61" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-[#fde047] text-amber-900 font-bold rounded-full hover:bg-[#fef08a] transition-all shadow-md">
+                    ☕ 如果软件对你有帮助，欢迎请我喝杯咖啡！
+                </a>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="py-10 border-t border-borderSubtle bg-background text-center text-xs text-slate-500 font-medium">
+    <footer class="py-10 border-t border-borderSubtle bg-white text-center text-sm text-textMuted font-medium">
         <p>&copy; 2026 SitCare. All code executed locally. No telemetry.</p>
     </footer>
 

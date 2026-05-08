@@ -128,42 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateAuthUI();
 
-    // Lemon Squeezy Integration
-    const buyBtns = document.querySelectorAll('.buy-btn');
-    buyBtns.forEach(btn => {
-        btn.onclick = async (e) => {
-            e.preventDefault();
-            const { data: { user } } = await _supabase.auth.getUser();
-            if (!user) {
-                // Redirect to login if not authenticated
-                window.location.href = 'auth.html?redirect=pricing';
-                return;
-            }
-
-            // Map pricing tiers to real Lemon Squeezy Variant IDs
-            let variantId = "";
-            const cardTitle = btn.closest('.pricing-card').querySelector('h3').textContent;
-            
-            if (cardTitle === 'Professional') {
-                variantId = "1622486"; // SitCare Pro - Year
-            } else if (cardTitle === 'Lifetime') {
-                variantId = "1622546"; // SitCare Pro - PRO (Month or other)
-            } else {
-                return; // Free plan
-            }
-
-            const checkoutUrl = `https://sitcare.lemonsqueezy.com/checkout/buy/${variantId}`; 
-            const passthrough = user.id; // Lemon Squeezy accepts string passthrough
-            
-            const finalUrl = checkoutUrl + "?checkout[custom][user_id]=" + passthrough;
-            
-            if (window.LemonSqueezy) {
-                window.LemonSqueezy.Url.Open(finalUrl);
-            } else {
-                window.location.href = finalUrl;
-            }
-        };
-    });
+    // Lemon Squeezy Integration removed since the app is free and uses direct tip links now.
 
     // ========================================
     // Smooth scroll for anchor links

@@ -151,21 +151,20 @@ class PostureAnalyzer:
             if proximity_ratio > 1.25:
                 is_bad_posture = True
 
-        # 2. Slouching down (Pro Feature)
-        if is_pro and (smooth_nose_y - self.baseline['nose_y']) > 0.08:
+        # 2. Slouching down
+        if (smooth_nose_y - self.baseline['nose_y']) > 0.08:
             is_bad_posture = True
 
-        # 3. Neck slouch / Text neck (Free Feature)
+        # 3. Neck slouch / Text neck
         if self.baseline['normalized_neck_length'] > 0:
             neck_ratio = smooth_neck_length / self.baseline['normalized_neck_length']
             if neck_ratio < 0.75:
                 is_bad_posture = True
                 
-        # 4. Shoulder Tilt (Pro Feature)
-        if is_pro:
-            tilt_diff = abs(smooth_shoulder_tilt - self.baseline['shoulder_tilt'])
-            if tilt_diff > 0.12:
-                is_bad_posture = True
+        # 4. Shoulder Tilt
+        tilt_diff = abs(smooth_shoulder_tilt - self.baseline['shoulder_tilt'])
+        if tilt_diff > 0.12:
+            is_bad_posture = True
             
         # Time-based tracking
         if is_bad_posture:
