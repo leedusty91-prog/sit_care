@@ -95,46 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 40);
     }
 
-    // ========================================
-    // Supabase & SaaS Logic
-    // ========================================
-    const SUPABASE_URL = "https://jxyyglkuccpeogqpbjvs.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4eXlnbGt1Y2NwZW9ncXBianZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgxMTk2ODAsImV4cCI6MjA5MzY5NTY4MH0.UcpWOooXkb_2F9ROWkjGkQkMfw3ITR520zzo6RGAuOg";
-    
-    // Use a different name for the instance to avoid collision with the CDN global 'supabase'
-    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const authNavBtn = document.getElementById('auth-nav-btn');
-    const mobileAuthBtn = document.getElementById('mobile-auth-btn');
-
-    // Update UI based on User
-    async function updateAuthUI() {
-        const { data: { user } } = await _supabase.auth.getUser();
-        
-        if (user) {
-            if (authNavBtn) {
-                authNavBtn.textContent = '退出登录';
-                authNavBtn.href = '#';
-                authNavBtn.onclick = async (e) => {
-                    e.preventDefault();
-                    await _supabase.auth.signOut();
-                    location.reload();
-                };
-            }
-            if (mobileAuthBtn) {
-                mobileAuthBtn.textContent = '退出登录';
-                mobileAuthBtn.href = '#';
-                mobileAuthBtn.onclick = async (e) => {
-                    e.preventDefault();
-                    await _supabase.auth.signOut();
-                    location.reload();
-                };
-            }
-        }
-    }
-    updateAuthUI();
-
-    // Lemon Squeezy Integration removed since the app is free and uses direct tip links now.
 
     // ========================================
     // Smooth scroll for anchor links

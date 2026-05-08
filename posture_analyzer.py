@@ -99,8 +99,8 @@ class PostureAnalyzer:
         alerts = []
         current_time = time.time()
         
-        # Check prolonged sitting (Pro Feature)
-        if is_pro and self.sitting_start_time and current_time - self.sitting_start_time > self.max_sitting_duration:
+        # Check prolonged sitting (now Free for all)
+        if self.sitting_start_time and current_time - self.sitting_start_time > self.max_sitting_duration:
             if current_time - self.last_alert_time > self.alert_cooldown:
                 alerts.append("该起立活动一下了")
                 self.last_alert_time = current_time

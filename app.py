@@ -4,13 +4,12 @@ import webbrowser
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                                QHBoxLayout, QPushButton, QLabel, QSystemTrayIcon, 
                                QMenu, QMessageBox, QComboBox, QGraphicsDropShadowEffect,
-                               QDialog, QLineEdit, QFrame)
+                               QFrame)
 from PySide6.QtCore import Qt, QTimer, Signal, QObject, Slot
 from PySide6.QtGui import QImage, QPixmap, QIcon, QPainter, QColor, QFont
 
 from vision import VisionModule
 from posture_analyzer import PostureAnalyzer
-from supabase_mgr import SupabaseManager
 
 # --- 主题配色方案 (Cat-Themed Fresh Palette) ---
 COLOR_PRIMARY = "#FF9D6C"  # 橘猫橙
@@ -66,124 +65,6 @@ class AlertWindow(QWidget):
         self.show()
         self.timer.start(timeout_ms)
 
-class AuthDialog(QDialog):
-    def __init__(self, supabase_mgr, parent=None):
-        super().__init__(parent)
-        self.sb = supabase_mgr
-        self.setWindowTitle("🐾 登录 SitCare")
-        self.setFixedWidth(380)
-        self.setStyleSheet(f"""
-            QDialog {{ 
-                background-color: {COLOR_BG}; 
-            }}
-            QLabel#Title {{
-                font-size: 22px; 
-                font-weight: 700; 
-                color: {COLOR_TEXT}; 
-                margin-bottom: 5px;
-            }}
-            QLineEdit {{ 
-                padding: 12px; 
-                border: 2px solid {COLOR_BORDER}; 
-                border-radius: 12px; 
-                font-size: 14px; 
-                background-color: {COLOR_CARD};
-                color: {COLOR_TEXT};
-            }}
-            QLineEdit:focus {{
-                border: 2px solid {COLOR_PRIMARY};
-            }}
-            QPushButton#LoginBtn {{ 
-                padding: 12px; 
-                border-radius: 12px; 
-                font-weight: 700; 
-                font-size: 14px;
-                background-color: {COLOR_PRIMARY}; 
-                color: white; 
-                border: none;
-            }}
-            QPushButton#LoginBtn:hover {{ background-color: #FFB08E; }}
-            QPushButton#RegBtn {{ 
-                padding: 12px; 
-                border-radius: 12px; 
-                font-weight: 700; 
-                font-size: 14px;
-                background-color: transparent; 
-                color: {COLOR_PRIMARY}; 
-                border: 2px solid {COLOR_PRIMARY};
-            }}
-            QPushButton#RegBtn:hover {{ background-color: #FFF0E9; }}
-        """)
-        
-        layout = QVBoxLayout()
-        layout.setContentsMargins(35, 45, 35, 45)
-        layout.setSpacing(18)
-        
-        title = QLabel("喵！欢迎回来")
-        title.setObjectName("Title")
-        title.setAlignment(Qt.AlignCenter)
-        layout.addWidget(title)
-        
-        self.email_input = QLineEdit()
-        self.email_input.setPlaceholderText("邮箱地址")
-        layout.addWidget(self.email_input)
-        
-        self.pass_input = QLineEdit()
-        self.pass_input.setPlaceholderText("密码")
-        self.pass_input.setEchoMode(QLineEdit.Password)
-        layout.addWidget(self.pass_input)
-        
-        self.login_btn = QPushButton("登录")
-        self.login_btn.setObjectName("LoginBtn")
-        self.login_btn.setCursor(Qt.PointingHandCursor)
-        self.login_btn.clicked.connect(self.handle_login)
-        layout.addWidget(self.login_btn)
-        
-        self.reg_btn = QPushButton("注册新账号")
-        self.reg_btn.setObjectName("RegBtn")
-        self.reg_btn.setCursor(Qt.PointingHandCursor)
-        self.reg_btn.clicked.connect(self.handle_register)
-        layout.addWidget(self.reg_btn)
-        
-        self.status = QLabel("")
-        self.status.setStyleSheet(f"color: {COLOR_ALERT}; font-size: 13px; font-weight: 600;")
-        self.status.setAlignment(Qt.AlignCenter)
-        layout.addWidget(self.status)
-        
-        self.setLayout(layout)
-        self.success = False
-
-    def handle_login(self):
-        email = self.email_input.text()
-        password = self.pass_input.text()
-        if not email or not password:
-            self.status.setText("请输入邮箱和密码")
-            return
-            
-        self.login_btn.setEnabled(False)
-        self.status.setText("正在验证中...")
-        
-        success, msg = self.sb.login(email, password)
-        if success:
-            self.success = True
-            self.accept()
-        else:
-            self.status.setText(f"登录失败: {msg}")
-            self.login_btn.setEnabled(True)
-
-    def handle_register(self):
-        email = self.email_input.text()
-        password = self.pass_input.text()
-        if len(password) < 6:
-            self.status.setText("密码至少需要 6 位喵")
-            return
-            
-        success, msg = self.sb.register(email, password)
-        if success:
-            QMessageBox.information(self, "注册成功", "请查看您的邮箱进行验证，验证后即可登录。")
-        else:
-            self.status.setText(f"注册失败: {msg}")
-
 class SignalBridge(QObject):
     update_frame = Signal(QImage)
     alert_triggered = Signal(list)
@@ -210,12 +91,10 @@ class MainWindow(QMainWindow):
         """)
         
         self.analyzer = PostureAnalyzer()
-        self.sb_mgr = SupabaseManager()
         self.signals = SignalBridge()
         self.signals.update_frame.connect(self.update_image)
         self.signals.alert_triggered.connect(self.show_alerts)
         
-        self.is_pro = False
         self.vision = VisionModule(self.process_frame)
         
         central_widget = QWidget()
@@ -228,11 +107,20 @@ class MainWindow(QMainWindow):
         title_label = QLabel("Sit Care 🐱")
         title_label.setStyleSheet(f"font-size: 26px; font-weight: 800; color: {COLOR_PRIMARY}; letter-spacing: -0.5px;")
         
-        self.pro_btn = QPushButton("✨ 升级到 Pro 🐾")
+        self.pro_btn = QPushButton("☕ 赞赏开发者 🐾")
         self.pro_btn.setCursor(Qt.PointingHandCursor)
         self.pro_btn.setFixedHeight(38)
-        self.update_pro_button_style()
-        self.pro_btn.clicked.connect(self.activate_pro_dialog)
+        self.pro_btn.setStyleSheet(f"""
+            QPushButton {{
+                font-size: 13px; font-weight: 700; color: #78350f;
+                background-color: #fde047; border: none;
+                border-radius: 19px; padding: 0 20px;
+            }}
+            QPushButton:hover {{
+                background-color: #fef08a;
+            }}
+        """)
+        self.pro_btn.clicked.connect(self.open_support_page)
         
         header_layout.addWidget(title_label)
         header_layout.addStretch()
@@ -355,29 +243,6 @@ class MainWindow(QMainWindow):
         self.setup_tray()
         self.vision.start()
         
-    def update_pro_button_style(self):
-        if self.is_pro:
-            self.pro_btn.setText("✨ 专业版已激活 🐱")
-            self.pro_btn.setStyleSheet(f"""
-                QPushButton {{
-                    font-size: 13px; font-weight: 700; color: {COLOR_TEXT};
-                    background-color: {COLOR_BG}; border: 2px solid {COLOR_BORDER};
-                    border-radius: 19px; padding: 0 20px;
-                }}
-            """)
-        else:
-            self.pro_btn.setText("🚀 升级到 Pro 🐾")
-            self.pro_btn.setStyleSheet(f"""
-                QPushButton {{
-                    font-size: 13px; font-weight: 700; color: {COLOR_PRIMARY};
-                    background-color: #FFF0E9; border: none;
-                    border-radius: 19px; padding: 0 20px;
-                }}
-                QPushButton:hover {{
-                    background-color: #FFE5D9;
-                }}
-            """)
-
     def setup_tray(self):
         self.tray = QSystemTrayIcon(self)
         self.tray.setIcon(QIcon("icon.ico"))
@@ -425,7 +290,7 @@ class MainWindow(QMainWindow):
         if is_new_analysis:
             self.current_landmarks = landmarks
             
-            alerts = self.analyzer.analyze(landmarks, is_pro=self.is_pro)
+            alerts = self.analyzer.analyze(landmarks)
             if alerts:
                 self.signals.alert_triggered.emit(alerts)
             
@@ -443,8 +308,7 @@ class MainWindow(QMainWindow):
         self.video_label.setPixmap(scaled_pixmap)
         
         if self.analyzer.calibrated:
-            status_text = f"状态: 正在监控中... | {'[Pro 猫猫模式]' if self.is_pro else '[基础版]'}"
-            self.status_label.setText(status_text)
+            self.status_label.setText("状态: 正在监控中... 🐾")
             self.status_label.setStyleSheet(f"font-size: 14px; color: {COLOR_SUCCESS}; font-weight: 700;")
         else:
             self.status_label.setText("状态: 请端正坐姿后点击校准 🐾")
@@ -459,12 +323,6 @@ class MainWindow(QMainWindow):
             self.alert_window.label.setText(message)
             self.alert_window.adjustSize()
         self.alert_window.show_alert()
-
-    def activate_pro_dialog(self):
-        auth = AuthDialog(self.sb_mgr, self)
-        if auth.exec():
-            self.is_pro = self.sb_mgr.get_pro_status()
-            self.update_pro_button_style()
 
     def calibrate(self):
         if self.current_landmarks:
